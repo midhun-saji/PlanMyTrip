@@ -1,6 +1,6 @@
 import React from 'react'
 
-function CustomerRegister() {
+function BrandLogo() {
   return (
     <div>
       
@@ -8,4 +8,4 @@ function CustomerRegister() {
   )
 }
 
-export default CustomerRegister
+export default BrandLogo

@@ -1,6 +1,6 @@
 import React from 'react'
 
-function AgencyRegister() {
+function DestinationsPage() {
   return (
     <div>
       
@@ -8,4 +8,4 @@ function AgencyRegister() {
   )
 }
 
-export default AgencyRegister
+export default DestinationsPage

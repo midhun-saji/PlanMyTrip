@@ -1,7 +1,6 @@
-
 import React from 'react'
 
-function Home() {
+function HomePage() {
   return (
     <div>
       <section className="hero">
@@ -17,4 +16,4 @@ function Home() {
   )
 }
 
-export default Home
+export default HomePage

@@ -1,6 +1,6 @@
 import React from 'react'
 
-function AgencyCard() {
+function LoginPage() {
   return (
     <div>
       
@@ -8,4 +8,4 @@ function AgencyCard() {
   )
 }
 
-export default AgencyCard
+export default LoginPage
