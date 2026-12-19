@@ -1,5 +1,11 @@
+import React from 'react'
+
 function ScrollToTop() {
-  return null
+  return (
+    <div>
+      
+    </div>
+  )
 }
 
 export default ScrollToTop
