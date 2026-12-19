@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight, FaBalanceScale, FaCompass, FaHandshake, FaShieldAlt } from 'react-icons/fa';
 
 const PILLARS = [
+  
   {
     icon: <FaCompass />,
     title: '100% Kerala Focus',
@@ -92,7 +93,7 @@ export default function AboutPage() {
                 <Card className="border rounded-4 p-4 shadow-sm h-100 te-hover-lift">
                   <div
                     className="d-inline-flex align-items-center justify-content-center rounded-3 text-te-teal mb-3 fs-4"
-                    style={{ width: '54px', height: '54px', backgroundColor: 'rgba(85,198,206,0.16)' }}
+                    style={{ width: '54px', height: '54px', backgroundColor: 'rgba(85, 198, 206, 0.16)' }}
                   >
                     {item.icon}
                   </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Card, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaEye, FaEyeSlash } from 'react-icons/fa';
-import BrandLogo from '../Components/BrandLogo';
+import BrandLogo from '../components/BrandLogo';
 
 export default function LoginPage() {
   const navigate = useNavigate();

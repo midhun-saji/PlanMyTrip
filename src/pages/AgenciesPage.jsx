@@ -17,7 +17,7 @@ export default function AgenciesPage() {
               <h1 className="display-5 fw-bold text-white mb-3">Trusted Kerala Travel Agencies</h1>
               <p className="lead text-light text-opacity-90 mb-0">
                 Every agency on TravelEase is a Kerala-based specialist—vetted for hospitality,
-                regional depth, and transparent package curation.
+                regional depth, and transparent package curation..
               </p>
             </Col>
           </Row>
