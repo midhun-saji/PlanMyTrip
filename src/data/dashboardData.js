@@ -1,1 +1,351 @@
-// Placeholder for dashboard data
+export const customerProfile = {
+  name: 'Aarav Menon',
+  email: 'aarav.menon@example.com',
+  phone: '+91 98470 54321',
+  city: 'Bengaluru, Karnataka',
+  memberSince: 'March 2025',
+  tier: 'Emerald Voyager',
+  initials: 'AM',
+  stats: [
+    { label: 'Total Bookings', value: '06', note: '4 Completed · 2 Upcoming' },
+    { label: 'Upcoming Trips', value: '02', note: 'Next in 12 days' },
+    { label: 'Destinations Visited', value: '05', note: 'Munnar, Kochi, Varkala...' },
+    { label: 'Reviews Shared', value: '04', note: 'Avg. 4.9★ Rating Given' },
+  ],
+};
+
+export const customerBookings = [
+  {
+    id: 'TE-KRL-9482',
+    packageTitle: 'Alleppey Sovereign Luxury Kettuvallam Charter',
+    destination: 'Alleppey',
+    agencyName: 'Backwater Royale Expeditions',
+    travelDates: '28 Dec – 30 Dec 2026',
+    guests: '2 Adults',
+    amount: 77800,
+    status: 'Confirmed',
+    image: '/images/alleppey.jpg',
+  },
+  {
+    id: 'TE-KRL-9510',
+    packageTitle: 'Munnar Cloudscape & Planter’s Bungalow Retreat',
+    destination: 'Munnar',
+    agencyName: 'Malabar Heritage Voyages',
+    travelDates: '14 Jan – 17 Jan 2027',
+    guests: '2 Adults',
+    amount: 69000,
+    status: 'Upcoming',
+    image: '/images/munnar.jpg',
+  },
+  {
+    id: 'TE-KRL-8824',
+    packageTitle: 'Fort Kochi Spice Guilds & Kathakali Heritage Trail',
+    destination: 'Kochi',
+    agencyName: 'Malabar Heritage Voyages',
+    travelDates: '12 Oct – 14 Oct 2026',
+    guests: '2 Adults',
+    amount: 45800,
+    status: 'Completed',
+    image: '/images/kochi.jpg',
+  },
+  {
+    id: 'TE-KRL-8419',
+    packageTitle: 'Varkala Laterite Cliff & Ocean Ayurveda Escape',
+    destination: 'Varkala',
+    agencyName: 'Travancore Luxury Escapes',
+    travelDates: '19 Aug – 22 Aug 2026',
+    guests: '2 Adults',
+    amount: 62400,
+    status: 'Completed',
+    image: '/images/varkala.jpg',
+  },
+  {
+    id: 'TE-KRL-7902',
+    packageTitle: 'Wayanad Rainforest Treehouse & Peak Odyssey',
+    destination: 'Wayanad',
+    agencyName: 'Wayana Mist Eco-Journeys',
+    travelDates: '04 May – 07 May 2026',
+    guests: '4 Guests',
+    amount: 117600,
+    status: 'Cancelled',
+    image: '/images/wayanad.jpg',
+  },
+];
+
+export const customerFeedbackList = [
+  {
+    id: 'FB-101',
+    packageTitle: 'Fort Kochi Spice Guilds & Kathakali Heritage Trail',
+    agencyName: 'Malabar Heritage Voyages',
+    date: '16 Oct 2026',
+    rating: 5,
+    comment:
+      'Extraordinary colonial courtyard stay and an unforgettable backstage visit with the Kathakali performers.',
+    agencyReply: 'Thank you Aarav! It was a privilege hosting you in Fort Kochi.',
+  },
+  {
+    id: 'FB-094',
+    packageTitle: 'Varkala Laterite Cliff & Ocean Ayurveda Escape',
+    agencyName: 'Travancore Luxury Escapes',
+    date: '25 Aug 2026',
+    rating: 5,
+    comment:
+      'The cliffside view at dusk and the physician-led Abhyanga sessions exceeded every expectation.',
+    agencyReply: 'We are delighted you left feeling rejuvenated. See you on the Travancore coast soon!',
+  },
+];
+
+export const agencyProfile = {
+  name: 'Malabar Heritage Voyages',
+  location: 'Fort Kochi, Ernakulam',
+  licenseId: 'KRL-TOUR-2012-084',
+  email: 'concierge@malabarheritage.in',
+  stats: [
+    { label: 'Active Packages', value: '16', trend: '+2 this quarter' },
+    { label: 'Total Bookings', value: '148', trend: '+18% vs last month' },
+    { label: 'Estimated Revenue', value: '₹48.6L', trend: 'Q4 FY26' },
+    { label: 'Guest Rating', value: '4.9 ★', trend: '342 verified reviews' },
+  ],
+};
+
+export const agencyBookingsData = [
+  {
+    id: 'BK-4091',
+    customer: 'Aarav Menon',
+    email: 'aarav.menon@example.com',
+    packageTitle: 'Munnar Cloudscape & Planter’s Bungalow Retreat',
+    travelDate: '14 Jan 2027',
+    guests: 2,
+    totalAmount: 69000,
+    status: 'Confirmed',
+  },
+  {
+    id: 'BK-4088',
+    customer: 'Sophia Lindqvist',
+    email: 'sophia.l@example.com',
+    packageTitle: 'Fort Kochi Spice Guilds & Kathakali Heritage Trail',
+    travelDate: '26 Dec 2026',
+    guests: 2,
+    totalAmount: 45800,
+    status: 'Pending',
+  },
+  {
+    id: 'BK-4082',
+    customer: 'Devika & Rahul Varma',
+    email: 'rahul.varma@example.com',
+    packageTitle: 'Alleppey & Kumarakom Backwater Duet',
+    travelDate: '02 Jan 2027',
+    guests: 4,
+    totalAmount: 170000,
+    status: 'Confirmed',
+  },
+  {
+    id: 'BK-4075',
+    customer: 'Marcus Vance',
+    email: 'm.vance@example.com',
+    packageTitle: 'Fort Kochi Spice Guilds & Kathakali Heritage Trail',
+    travelDate: '05 Dec 2026',
+    guests: 2,
+    totalAmount: 45800,
+    status: 'Completed',
+  },
+  {
+    id: 'BK-4069',
+    customer: 'Neha Kulkarni',
+    email: 'neha.k@example.com',
+    packageTitle: 'Munnar Cloudscape & Planter’s Bungalow Retreat',
+    travelDate: '20 Nov 2026',
+    guests: 3,
+    totalAmount: 103500,
+    status: 'Completed',
+  },
+];
+
+export const agencyFeedbackData = [
+  {
+    id: 'AFB-1',
+    guest: 'Marcus Vance',
+    packageTitle: 'Fort Kochi Spice Guilds & Kathakali Heritage Trail',
+    rating: 5,
+    date: '09 Dec 2026',
+    comment:
+      'Seeing the Kathakali artists prepare backstage before the oil lamps were lit was extraordinary.',
+    status: 'Published',
+  },
+  {
+    id: 'AFB-2',
+    guest: 'Ananya & Vikram Nair',
+    packageTitle: 'Munnar Cloudscape & Planter’s Bungalow Retreat',
+    rating: 5,
+    date: '22 Nov 2026',
+    comment:
+      'Every transfer and plantation visit ran like clockwork. Our driver Ramesh was wonderfully attentive.',
+    status: 'Published',
+  },
+  {
+    id: 'AFB-3',
+    guest: 'Dr. Arvind Krishnan',
+    packageTitle: 'Alleppey & Kumarakom Backwater Duet',
+    rating: 5,
+    date: '19 Oct 2026',
+    comment:
+      'Seamless handoff between the houseboat crew and the Kumarakom resort.',
+    status: 'Awaiting Reply',
+  },
+];
+
+export const adminStats = [
+  { label: 'Registered Customers', value: '2,840', change: '+12.4% MoM' },
+  { label: 'Verified Agencies', value: '24', change: '3 Pending Review' },
+  { label: 'Curated Packages', value: '96', change: 'Across 8 Destinations' },
+  { label: 'Platform Bookings', value: '1,412', change: '₹4.2 Cr Volume' },
+];
+
+export const adminMonthlyBookingsChart = [
+  { month: 'Jul', bookings: 138, revenue: 42 },
+  { month: 'Aug', bookings: 164, revenue: 51 },
+  { month: 'Sep', bookings: 192, revenue: 59 },
+  { month: 'Oct', bookings: 245, revenue: 78 },
+  { month: 'Nov', bookings: 318, revenue: 96 },
+  { month: 'Dec', bookings: 355, revenue: 108 },
+];
+
+export const adminDestinationDistribution = [
+  { name: 'Alleppey', share: 28, color: '#087F95' },
+  { name: 'Munnar', share: 26, color: '#073B5C' },
+  { name: 'Wayanad', share: 15, color: '#55C6CE' },
+  { name: 'Kochi & Kumarakom', share: 17, color: '#D9AD69' },
+  { name: 'Varkala & Kovalam', share: 14, color: '#073B62' },
+];
+
+export const pendingAgencies = [
+  {
+    id: 'PA-201',
+    name: 'Periyar Canopy Expeditions',
+    location: 'Kumily, Idukki',
+    submittedOn: '16 Dec 2026',
+    licenseNo: 'KRL-TOUR-2026-412',
+    contactPerson: 'Mathew Thomas',
+    email: 'mathew@periyarcanopy.in',
+    packagesDrafted: 4,
+    status: 'Pending Approval',
+  },
+  {
+    id: 'PA-202',
+    name: 'Ashtamudi Yacht & Houseboats',
+    location: 'Kollam, Kerala',
+    submittedOn: '15 Dec 2026',
+    licenseNo: 'KRL-TOUR-2026-409',
+    contactPerson: 'Lakshmi Pillai',
+    email: 'lakshmi@ashtamudiyachts.in',
+    packagesDrafted: 3,
+    status: 'Pending Approval',
+  },
+  {
+    id: 'PA-203',
+    name: 'Bekal Coastal Heritage Tours',
+    location: 'Kasaragod, North Kerala',
+    submittedOn: '12 Dec 2026',
+    licenseNo: 'KRL-TOUR-2026-398',
+    contactPerson: 'Faisal Rahman',
+    email: 'faisal@bekalheritage.in',
+    packagesDrafted: 5,
+    status: 'Under Review',
+  },
+];
+
+export const adminCustomers = [
+  {
+    id: 'CUST-101',
+    name: 'Aarav Menon',
+    email: 'aarav.menon@example.com',
+    city: 'Bengaluru',
+    bookings: 6,
+    totalSpend: '₹3,72,600',
+    joined: 'Mar 2025',
+    status: 'Active',
+  },
+  {
+    id: 'CUST-102',
+    name: 'Meera & Siddharth Rao',
+    email: 'meera.rao@example.com',
+    city: 'Hyderabad',
+    bookings: 3,
+    totalSpend: '₹1,84,200',
+    joined: 'Jun 2025',
+    status: 'Active',
+  },
+  {
+    id: 'CUST-103',
+    name: 'Elena Rostova',
+    email: 'elena.r@example.com',
+    city: 'London',
+    bookings: 2,
+    totalSpend: '₹1,14,000',
+    joined: 'Sep 2026',
+    status: 'Active',
+  },
+  {
+    id: 'CUST-104',
+    name: 'Rohan Deshmukh',
+    email: 'rohan.d@example.com',
+    city: 'Mumbai',
+    bookings: 4,
+    totalSpend: '₹1,42,500',
+    joined: 'Jan 2026',
+    status: 'Active',
+  },
+  {
+    id: 'CUST-105',
+    name: 'Claire Bennett',
+    email: 'claire.b@example.com',
+    city: 'Melbourne',
+    bookings: 1,
+    totalSpend: '₹62,400',
+    joined: 'Nov 2026',
+    status: 'Active',
+  },
+];
+
+export const adminFeedbackModeration = [
+  {
+    id: 'MOD-01',
+    customer: 'Ananya & Vikram Nair',
+    packageTitle: 'Munnar Cloudscape & Planter’s Bungalow Retreat',
+    agencyName: 'Malabar Heritage Voyages',
+    rating: 5,
+    date: '22 Nov 2026',
+    excerpt: 'Waking up to clouds drifting across our bungalow veranda was unforgettable.',
+    status: 'Featured',
+  },
+  {
+    id: 'MOD-02',
+    customer: 'Jonathan & Maya Sterling',
+    packageTitle: 'Grand Kerala: Munnar, Thekkady & Alleppey Signature',
+    agencyName: 'Western Ghats Trails & Retreats',
+    rating: 5,
+    date: '10 Dec 2026',
+    excerpt: 'Everything you dream about Kerala in six flawlessly paced days.',
+    status: 'Approved',
+  },
+  {
+    id: 'MOD-03',
+    customer: 'Claire Bennett',
+    packageTitle: 'Varkala Laterite Cliff & Ocean Ayurveda Escape',
+    agencyName: 'Travancore Luxury Escapes',
+    rating: 5,
+    date: '04 Dec 2026',
+    excerpt: 'Watching the Arabian Sea from the cliff edge while sipping fresh ginger tea.',
+    status: 'Approved',
+  },
+  {
+    id: 'MOD-04',
+    customer: 'Suresh & Kavita Iyer',
+    packageTitle: 'Thekkady Periyar Wildlife & Spice Trail',
+    agencyName: 'Spice Coast Signature Tours',
+    rating: 4,
+    date: '14 Nov 2026',
+    excerpt: 'Wonderful wildlife sightings; morning check-in took slightly longer than expected.',
+    status: 'Pending Review',
+  },
+];
