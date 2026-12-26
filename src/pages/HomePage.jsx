@@ -125,14 +125,11 @@ export default function HomePage() {
     navigate(`/packages${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const featuredPackages = [
-    packages[0],
-    packages[1],
-    packages[2],
-    packages[3],
-    packages[6],
-    packages[4],
-  ];
+  const approvedAgencies = agencies.filter(
+    (a) => !a.status || a.status === 'Active' || a.status === 'Approved'
+  );
+  const publishedPackages = packages.filter((p) => !p.status || p.status === 'Published');
+  const featuredPackages = publishedPackages.slice(0, 6);
 
   return (
     <>
@@ -325,7 +322,7 @@ export default function HomePage() {
                 From cloud-draped tea peaks to tranquil palm lagoons and sunlit cliffs.
               </p>
               <Link to="/destinations" className="btn btn-outline-primary rounded-pill btn-sm px-4">
-                View All 8 Destinations <FaArrowRight size={11} />
+                View All {destinations.length} Destinations <FaArrowRight size={11} />
               </Link>
             </Col>
           </Row>
@@ -385,7 +382,7 @@ export default function HomePage() {
 
           <Row className="g-4">
             {experiences.map((exp) => {
-              const expCount = packages.filter(
+              const expCount = publishedPackages.filter(
                 (pkg) => pkg.travelType === exp.filterType
               ).length;
               return (
@@ -468,8 +465,8 @@ export default function HomePage() {
           </Row>
 
           <Row className="g-4">
-            {agencies.slice(0, 4).map((agency) => {
-              const agencyPkgCount = packages.filter(
+            {approvedAgencies.slice(0, 4).map((agency) => {
+              const agencyPkgCount = publishedPackages.filter(
                 (pkg) => pkg.agencyId === agency.id
               ).length;
               return (

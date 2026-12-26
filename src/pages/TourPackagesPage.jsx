@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, Col, Container, Form, InputGroup, Row } from 'react-bootstrap';
+import { useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { FaRedo, FaSearch } from 'react-icons/fa';
-import { agencies, destinations, packages } from '../data/keralaData';
 import PackageCard from '../components/PackageCard';
 
 export default function TourPackagesPage() {
   const [searchParams] = useSearchParams();
+  const { destinations, agencies, packages } = useSelector((state) => state.catalog);
 
   const [query, setQuery] = useState('');
   const [destFilter, setDestFilter] = useState(searchParams.get('destination') || 'All');
@@ -37,8 +38,12 @@ export default function TourPackagesPage() {
     setSortBy('featured');
   };
 
+  const approvedAgencies = agencies.filter(
+    (a) => !a.status || a.status === 'Active' || a.status === 'Approved'
+  );
+
   const filteredPackages = useMemo(() => {
-    let list = [...packages];
+    let list = packages.filter((p) => !p.status || p.status === 'Published');
 
     if (query.trim()) {
       const q = query.toLowerCase();
@@ -69,7 +74,7 @@ export default function TourPackagesPage() {
     if (sortBy === 'duration') list.sort((a, b) => a.days - b.days);
 
     return list;
-  }, [query, destFilter, typeFilter, durationFilter, priceFilter, agencyFilter, sortBy]);
+  }, [packages, query, destFilter, typeFilter, durationFilter, priceFilter, agencyFilter, sortBy]);
 
   return (
     <>
@@ -163,7 +168,7 @@ export default function TourPackagesPage() {
                   <span className="small text-muted text-nowrap">Agency:</span>
                   <Form.Select size="sm" value={agencyFilter} onChange={(e) => setAgencyFilter(e.target.value)}>
                     <option value="All">All Partner Agencies</option>
-                    {agencies.map((a) => (
+                    {approvedAgencies.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
                       </option>

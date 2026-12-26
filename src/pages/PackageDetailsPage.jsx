@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Badge, Card, Col, Container, Form, Row } from 'react-bootstrap';
-import { Link, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   FaArrowLeft,
   FaBuilding,
@@ -12,19 +13,77 @@ import {
   FaTimes,
   FaUsers,
 } from 'react-icons/fa';
-import { agencies, packages } from '../data/keralaData';
+import { createBooking } from '../store/slices/bookingSlice';
 
 export default function PackageDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { packages, agencies } = useSelector((state) => state.catalog);
+  const { user } = useSelector((state) => state.auth);
+  const { creating, error: bookingError } = useSelector((state) => state.bookings);
+  const allFeedback = useSelector((state) => state.feedback.items);
+
   const pkg = packages.find((p) => p.id === id) || packages[0];
   const agency = agencies.find((a) => a.id === pkg.agencyId) || agencies[0];
 
-  const [activeImage, setActiveImage] = useState(pkg.gallery[0] || pkg.image);
+  const [activeImage, setActiveImage] = useState(pkg.gallery?.[0] || pkg.image);
+
+  useEffect(() => {
+    setActiveImage(pkg.gallery?.[0] || pkg.image);
+  }, [pkg.id, pkg.image, pkg.gallery]);
   const [guests, setGuests] = useState(2);
   const [travelDate, setTravelDate] = useState('2027-01-18');
-  const [showInquiryNotice, setShowInquiryNotice] = useState(false);
+  const [authWarning, setAuthWarning] = useState(false);
 
   const estimatedTotal = pkg.price * guests;
+
+  const packageFeedback = [
+    ...(pkg.reviews || []),
+    ...allFeedback
+      .filter((f) => f.packageId === pkg.id && f.status !== 'Pending Review')
+      .map((f) => ({
+        author: f.customerName,
+        location: 'Verified Guest',
+        rating: f.rating,
+        date: f.date,
+        comment: f.comment,
+      })),
+  ];
+
+  const handleBookNow = async () => {
+    setAuthWarning(false);
+
+    if (!user || user.role !== 'customer') {
+      setAuthWarning(true);
+      return;
+    }
+
+    const result = await dispatch(
+      createBooking({
+        customerId: user.id,
+        customerName: user.name,
+        customerEmail: user.email,
+        packageId: pkg.id,
+        packageTitle: pkg.title,
+        destination: pkg.destination,
+        agencyId: pkg.agencyId,
+        agencyName: pkg.agencyName,
+        travelDates: travelDate,
+        guests: `${guests} ${guests === 1 ? 'Adult' : 'Adults'}`,
+        amount: estimatedTotal,
+        image: pkg.image,
+      })
+    );
+
+    if (createBooking.fulfilled.match(result)) {
+      navigate('/dashboard/customer/bookings', {
+        state: {
+          notice: `Booking submitted! Reference ${result.payload.id} for "${pkg.title}" is pending agency confirmation.`,
+        },
+      });
+    }
+  };
 
   return (
     <section className="te-section bg-te-pearl" style={{ paddingTop: '7.5rem' }}>
@@ -68,34 +127,43 @@ export default function PackageDetailsPage() {
         </Row>
 
         <Row className="g-3 mb-5">
-          <Col lg={9}>
-            <div className="rounded-4 overflow-hidden shadow-sm bg-dark" style={{ height: '440px' }}>
-              <img src={activeImage} alt={pkg.title} className="w-100 h-100 object-fit-cover" />
-            </div>
-          </Col>
-          <Col lg={3}>
-            <div className="d-flex flex-row flex-lg-column gap-3 h-100">
-              {pkg.gallery.map((img, i) => (
-                <button
-                  key={`${img}-${i}`}
-                  type="button"
-                  onClick={() => setActiveImage(img)}
-                  className="p-0 border-0 rounded-3 overflow-hidden flex-fill"
-                  style={{
-                    minHeight: '90px',
-                    outline:
-                      activeImage === img ? '3px solid #D9AD69' : '1px solid rgba(7,59,92,0.12)',
-                  }}
-                >
-                  <img
-                    src={img}
-                    alt={`${pkg.title} gallery ${i + 1}`}
-                    className="w-100 h-100 object-fit-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          </Col>
+          {(() => {
+            const galleryItems = (pkg.gallery?.length ? pkg.gallery : [pkg.image]).filter(Boolean);
+            return (
+              <>
+                <Col lg={galleryItems.length > 1 ? 9 : 12}>
+                  <div className="rounded-4 overflow-hidden shadow-sm bg-dark" style={{ height: '440px' }}>
+                    <img src={activeImage} alt={pkg.title} className="w-100 h-100 object-fit-cover" />
+                  </div>
+                </Col>
+                {galleryItems.length > 1 && (
+                  <Col lg={3}>
+                    <div className="d-flex flex-row flex-lg-column gap-3 h-100">
+                      {galleryItems.map((img, i) => (
+                        <button
+                          key={`${img}-${i}`}
+                          type="button"
+                          onClick={() => setActiveImage(img)}
+                          className="p-0 border-0 rounded-3 overflow-hidden flex-fill"
+                          style={{
+                            minHeight: '90px',
+                            outline:
+                              activeImage === img ? '3px solid #D9AD69' : '1px solid rgba(7,59,92,0.12)',
+                          }}
+                        >
+                          <img
+                            src={img}
+                            alt={`${pkg.title} gallery ${i + 1}`}
+                            className="w-100 h-100 object-fit-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </Col>
+                )}
+              </>
+            );
+          })()}
         </Row>
 
         <Row className="g-5">
@@ -160,7 +228,7 @@ export default function PackageDetailsPage() {
               <span className="te-eyebrow">Day by Day</span>
               <h2 className="h3 mb-4">Detailed Itinerary</h2>
               <div>
-                {pkg.itinerary.map((step) => (
+                {(pkg.itinerary || []).map((step) => (
                   <div key={step.day} className="te-itinerary-item">
                     <span className="te-itinerary-dot">{step.day}</span>
                     <h4 className="h5 mb-1">
@@ -185,7 +253,7 @@ export default function PackageDetailsPage() {
                 <Card className="rounded-4 p-4 border shadow-sm h-100">
                   <h3 className="h5 mb-3">What’s Included</h3>
                   <ul className="list-unstyled mb-0 small">
-                    {pkg.included.map((item) => (
+                    {(pkg.included || []).map((item) => (
                       <li key={item} className="d-flex align-items-start gap-2 mb-2">
                         <FaCheck className="mt-1 flex-shrink-0 text-success" size={12} />
                         <span>{item}</span>
@@ -198,7 +266,7 @@ export default function PackageDetailsPage() {
                 <Card className="rounded-4 p-4 border shadow-sm h-100">
                   <h3 className="h5 mb-3">What’s Excluded</h3>
                   <ul className="list-unstyled mb-0 small text-muted">
-                    {pkg.excluded.map((item) => (
+                    {(pkg.excluded || []).map((item) => (
                       <li key={item} className="d-flex align-items-start gap-2 mb-2">
                         <FaTimes className="mt-1 flex-shrink-0 text-danger" size={12} />
                         <span>{item}</span>
@@ -222,7 +290,7 @@ export default function PackageDetailsPage() {
               </div>
 
               <div className="d-flex flex-column gap-3">
-                {pkg.reviews.map((rev, idx) => (
+                {packageFeedback.map((rev, idx) => (
                   <div key={idx} className="p-3 rounded-3 bg-te-pearl">
                     <div className="d-flex justify-content-between align-items-center mb-2">
                       <div>
@@ -307,19 +375,25 @@ export default function PackageDetailsPage() {
                   </div>
                 </div>
 
-                {showInquiryNotice && (
-                  <Alert variant="info" className="small py-2 px-3 rounded-3 mb-3">
-                    UI Preview: Booking flow placeholder triggered for{' '}
-                    <strong>{guests} guest(s)</strong> starting <strong>{travelDate}</strong>.
+                {authWarning && (
+                  <Alert variant="warning" className="small py-2 px-3 rounded-3 mb-3">
+                    Please <Link to="/login" className="fw-semibold">sign in as a Customer</Link> to book this package.
+                  </Alert>
+                )}
+
+                {bookingError && (
+                  <Alert variant="danger" className="small py-2 px-3 rounded-3 mb-3">
+                    {bookingError}
                   </Alert>
                 )}
 
                 <button
                   type="button"
-                  onClick={() => setShowInquiryNotice(true)}
+                  disabled={creating}
+                  onClick={handleBookNow}
                   className="btn btn-te-gold rounded-pill w-100 py-3"
                 >
-                  Book Now
+                  {creating ? 'Confirming Booking...' : 'Book Now'}
                 </button>
               </Form>
 

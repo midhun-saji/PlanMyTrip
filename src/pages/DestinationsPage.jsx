@@ -149,7 +149,8 @@ export default function DestinationsPage() {
           <Row className="g-4">
             {filteredDestinations.map((dest) => {
               const destPackageCount = packages.filter(
-                (pkg) => pkg.destination === dest.name
+                (pkg) =>
+                  pkg.destination === dest.name && (!pkg.status || pkg.status === 'Published')
               ).length;
               return (
               <Col key={dest.id} lg={6}>

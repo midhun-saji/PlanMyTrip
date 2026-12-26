@@ -1,13 +1,32 @@
 import { useState } from 'react';
 import { Alert, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { useDispatch } from 'react-redux';
 import { FaClock, FaEnvelope, FaMapMarkerAlt, FaPaperPlane, FaPhoneAlt } from 'react-icons/fa';
+import { submitInquiry } from '../store/slices/feedbackSlice';
 
 export default function ContactPage() {
-  const [sent, setSent] = useState(false);
+  const dispatch = useDispatch();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [topic, setTopic] = useState('Custom Kerala Itinerary');
+  const [travelMonth, setTravelMonth] = useState('');
+  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    const res = await dispatch(
+      submitInquiry({ name, email, topic, travelMonth, message })
+    );
+    if (submitInquiry.fulfilled.match(res)) {
+      setStatus({ type: 'success', text: 'Your inquiry has been saved. Our Kochi desk will respond shortly.' });
+      setName('');
+      setEmail('');
+      setTravelMonth('');
+      setMessage('');
+    } else {
+      setStatus({ type: 'danger', text: res.payload || 'Unable to submit inquiry.' });
+    }
   };
 
   return (
@@ -82,9 +101,9 @@ export default function ContactPage() {
                   Share your preferred Kerala destinations or agency partnership query below.
                 </p>
 
-                {sent && (
-                  <Alert variant="success" className="rounded-3 small">
-                    Thank you for reaching out! (Visual UI confirmation — no backend call made.)
+                {status && (
+                  <Alert variant={status.type} className="rounded-3 small">
+                    {status.text}
                   </Alert>
                 )}
 
@@ -93,19 +112,30 @@ export default function ContactPage() {
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label className="small fw-semibold">Full Name</Form.Label>
-                        <Form.Control placeholder="e.g. Aarav Menon" required />
+                        <Form.Control
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Aarav Menon"
+                          required
+                        />
                       </Form.Group>
                     </Col>
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label className="small fw-semibold">Email Address</Form.Label>
-                        <Form.Control type="email" placeholder="you@example.com" required />
+                        <Form.Control
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          required
+                        />
                       </Form.Group>
                     </Col>
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label className="small fw-semibold">Topic</Form.Label>
-                        <Form.Select>
+                        <Form.Select value={topic} onChange={(e) => setTopic(e.target.value)}>
                           <option>Custom Kerala Itinerary</option>
                           <option>Package Inquiry</option>
                           <option>Travel Agency Partnership</option>
@@ -116,7 +146,11 @@ export default function ContactPage() {
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label className="small fw-semibold">Preferred Travel Month</Form.Label>
-                        <Form.Control placeholder="e.g. January 2027" />
+                        <Form.Control
+                          value={travelMonth}
+                          onChange={(e) => setTravelMonth(e.target.value)}
+                          placeholder="e.g. January 2027"
+                        />
                       </Form.Group>
                     </Col>
                     <Col xs={12}>
@@ -125,6 +159,8 @@ export default function ContactPage() {
                         <Form.Control
                           as="textarea"
                           rows={4}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
                           placeholder="Tell us about your dream Kerala escape..."
                           required
                         />
@@ -149,4 +185,3 @@ export default function ContactPage() {
     </>
   );
 }
-

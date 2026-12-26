@@ -5,6 +5,10 @@ import { FaCheckCircle, FaMapMarkerAlt, FaPhoneAlt, FaStar } from 'react-icons/f
 
 export default function AgenciesPage() {
   const { agencies, packages } = useSelector((state) => state.catalog);
+  const approvedAgencies = agencies.filter(
+    (a) => !a.status || a.status === 'Active' || a.status === 'Approved'
+  );
+  const publishedPackages = packages.filter((p) => !p.status || p.status === 'Published');
   return (
     <>
       <section
@@ -28,8 +32,8 @@ export default function AgenciesPage() {
       <section className="te-section bg-te-pearl">
         <Container>
           <Row className="g-4">
-            {agencies.map((agency) => {
-              const agencyPkgCount = packages.filter(
+            {approvedAgencies.map((agency) => {
+              const agencyPkgCount = publishedPackages.filter(
                 (pkg) => pkg.agencyId === agency.id
               ).length;
               return (
