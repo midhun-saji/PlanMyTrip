@@ -1,7 +1,15 @@
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import ScrollToTop from './components/ScrollToTop'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+
+import { fetchCatalog } from './store/slices/catalogSlice'
+import { fetchBookings } from './store/slices/bookingSlice'
+import { fetchFeedback } from './store/slices/feedbackSlice'
+import { fetchCustomers } from './store/slices/usersSlice'
+import { syncCurrentUser } from './store/slices/authSlice'
 
 import HomePage from './pages/HomePage'
 import DestinationsPage from './pages/DestinationsPage'
@@ -32,6 +40,16 @@ function PublicLayout() {
 }
 
 export default function App() {
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(fetchCatalog())
+    dispatch(fetchBookings())
+    dispatch(fetchFeedback())
+    dispatch(fetchCustomers())
+    dispatch(syncCurrentUser())
+  }, [dispatch])
+
   return (
     <BrowserRouter>
       <ScrollToTop />

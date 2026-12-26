@@ -21,7 +21,7 @@ export const destinations = [
       'Top Station Panoramic Ridge',
     ],
     experienceType: 'Hill Station Escapes',
-    packageCount: 14,
+    packageCount: 3,
   },
   {
     id: 'wayanad',
@@ -44,7 +44,7 @@ export const destinations = [
       'Kuruva Dweep River Islands',
     ],
     experienceType: 'Adventure Trips',
-    packageCount: 10,
+    packageCount: 1,
   },
   {
     id: 'alleppey',
@@ -67,7 +67,7 @@ export const destinations = [
       'Alappuzha Heritage Lighthouse',
     ],
     experienceType: 'Backwater Experiences',
-    packageCount: 18,
+    packageCount: 3,
   },
   {
     id: 'thekkady',
@@ -90,7 +90,7 @@ export const destinations = [
       'Kadathanadan Kalari & Kathakali Centre',
     ],
     experienceType: 'Wildlife and Nature',
-    packageCount: 9,
+    packageCount: 1,
   },
   {
     id: 'kochi',
@@ -113,7 +113,7 @@ export const destinations = [
       'Marine Drive Sunset Promenade',
     ],
     experienceType: 'Cultural Experiences',
-    packageCount: 12,
+    packageCount: 1,
   },
   {
     id: 'varkala',
@@ -136,7 +136,7 @@ export const destinations = [
       'Anjengo Colonial Fort & Lighthouse',
     ],
     experienceType: 'Beach Holidays',
-    packageCount: 11,
+    packageCount: 1,
   },
   {
     id: 'kovalam',
@@ -159,7 +159,7 @@ export const destinations = [
       'Traditional Ayurvedic Wellness Resorts',
     ],
     experienceType: 'Beach Holidays',
-    packageCount: 9,
+    packageCount: 1,
   },
   {
     id: 'kumarakom',
@@ -182,7 +182,7 @@ export const destinations = [
       'Country Canoe Village Canal Tour',
     ],
     experienceType: 'Backwater Experiences',
-    packageCount: 13,
+    packageCount: 1,
   },
 ];
 
@@ -195,7 +195,7 @@ export const experiences = [
       'Private tea-estate bungalows, misty ridge sunrises, and cool highland tranquility above the clouds.',
     image: '/images/munnar.jpg',
     filterType: 'Luxury',
-    curatedCount: '18 Curated Journeys',
+    curatedCount: '3 Curated Journeys',
   },
   {
     id: 'backwater',
@@ -205,7 +205,7 @@ export const experiences = [
       'Handcrafted luxury kettuvallam cruises, sunset lake dining, and intimate dawn canoe explorations.',
     image: '/images/alleppey.jpg',
     filterType: 'Honeymoon',
-    curatedCount: '22 Curated Journeys',
+    curatedCount: '2 Curated Journeys',
   },
   {
     id: 'beach',
@@ -215,7 +215,7 @@ export const experiences = [
       'Cliffside oceanfront villas, Ayurvedic coastal sanctuaries, and uninterrupted Arabian Sea horizons.',
     image: '/images/varkala.jpg',
     filterType: 'Wellness',
-    curatedCount: '15 Curated Journeys',
+    curatedCount: '2 Curated Journeys',
   },
   {
     id: 'wildlife',
@@ -225,7 +225,7 @@ export const experiences = [
       'Guided Periyar boat safaris, rainforest canopy stays, and cascading jungle waterfalls.',
     image: '/images/thekkady.jpg',
     filterType: 'Family',
-    curatedCount: '11 Curated Journeys',
+    curatedCount: '2 Curated Journeys',
   },
   {
     id: 'adventure',
@@ -235,7 +235,7 @@ export const experiences = [
       'Crystal-river kayaking, high-altitude jeep trails, and guided Western Ghats summit treks.',
     image: '/images/adventure.jpg',
     filterType: 'Adventure',
-    curatedCount: '14 Curated Journeys',
+    curatedCount: '2 Curated Journeys',
   },
   {
     id: 'cultural',
@@ -245,7 +245,7 @@ export const experiences = [
       'Classical Kathakali performances, heritage spice walks, and centuries-old temple architecture.',
     image: '/images/culture.jpg',
     filterType: 'Cultural',
-    curatedCount: '12 Curated Journeys',
+    curatedCount: '1 Curated Journey',
   },
 ];
 
@@ -257,7 +257,7 @@ export const agencies = [
     established: '2012',
     rating: 4.9,
     reviewCount: 342,
-    packagesOffered: 16,
+    packagesOffered: 3,
     specialty: 'Luxury Heritage & Highland Trails',
     badge: 'Premier Partner',
     description:
@@ -273,7 +273,7 @@ export const agencies = [
     established: '2015',
     rating: 4.8,
     reviewCount: 289,
-    packagesOffered: 14,
+    packagesOffered: 2,
     specialty: 'Private Houseboats & Lagoon Villas',
     badge: 'Backwater Specialist',
     description:
@@ -289,7 +289,7 @@ export const agencies = [
     established: '2017',
     rating: 4.9,
     reviewCount: 215,
-    packagesOffered: 12,
+    packagesOffered: 2,
     specialty: 'Tea Estate Stays & Cloud Treks',
     badge: 'Eco-Luxury Certified',
     description:
@@ -305,7 +305,7 @@ export const agencies = [
     established: '2014',
     rating: 4.7,
     reviewCount: 198,
-    packagesOffered: 11,
+    packagesOffered: 2,
     specialty: 'Coastal Cliff Resorts & Ayurveda',
     badge: 'Wellness Curator',
     description:
@@ -321,7 +321,7 @@ export const agencies = [
     established: '2016',
     rating: 4.8,
     reviewCount: 176,
-    packagesOffered: 10,
+    packagesOffered: 2,
     specialty: 'Wildlife Safaris & Spice Heritage',
     badge: 'Nature & Culture',
     description:
@@ -337,7 +337,7 @@ export const agencies = [
     established: '2019',
     rating: 4.8,
     reviewCount: 144,
-    packagesOffered: 9,
+    packagesOffered: 1,
     specialty: 'Rainforest Canopy & Adventure',
     badge: 'Boutique Explorer',
     description:

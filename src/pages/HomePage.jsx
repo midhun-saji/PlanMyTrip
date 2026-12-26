@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Badge, Card, Carousel, Col, Container, Form, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -14,14 +15,7 @@ import {
   FaVolumeMute,
   FaVolumeUp,
 } from 'react-icons/fa';
-import {
-  agencies,
-  destinations,
-  experiences,
-  packages,
-  testimonials,
-  whyTravelEase,
-} from '../data/keralaData';
+import { whyTravelEase } from '../data/keralaData';
 import PackageCard from '../components/PackageCard';
 
 const HERO_FALLBACK_SCENES = [
@@ -40,6 +34,9 @@ const WHY_ICONS = {
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { agencies, destinations, experiences, packages, testimonials } = useSelector(
+    (state) => state.catalog
+  );
   const videoRef = useRef(null);
   const [sceneIdx, setSceneIdx] = useState(0);
   const [videoError, setVideoError] = useState(false);
@@ -387,7 +384,11 @@ export default function HomePage() {
           </Row>
 
           <Row className="g-4">
-            {experiences.map((exp) => (
+            {experiences.map((exp) => {
+              const expCount = packages.filter(
+                (pkg) => pkg.travelType === exp.filterType
+              ).length;
+              return (
               <Col key={exp.id} lg={4} md={6}>
                 <Link
                   to={`/packages?type=${encodeURIComponent(exp.filterType)}`}
@@ -408,7 +409,7 @@ export default function HomePage() {
                         className="text-uppercase fw-semibold text-te-gold mb-1"
                         style={{ letterSpacing: '0.14em', fontSize: '0.7rem' }}
                       >
-                        {exp.curatedCount}
+                        {expCount} {expCount === 1 ? 'Curated Journey' : 'Curated Journeys'}
                       </span>
                       <h3 className="h4 text-white mb-1">{exp.title}</h3>
                       <p className="small text-light text-opacity-75 mb-2">{exp.subtitle}</p>
@@ -417,7 +418,8 @@ export default function HomePage() {
                   </div>
                 </Link>
               </Col>
-            ))}
+              );
+            })}
           </Row>
         </Container>
       </section>
@@ -466,7 +468,11 @@ export default function HomePage() {
           </Row>
 
           <Row className="g-4">
-            {agencies.slice(0, 4).map((agency) => (
+            {agencies.slice(0, 4).map((agency) => {
+              const agencyPkgCount = packages.filter(
+                (pkg) => pkg.agencyId === agency.id
+              ).length;
+              return (
               <Col key={agency.id} lg={6}>
                 <Card className="border rounded-4 shadow-sm p-4 h-100 te-hover-lift">
                   <div className="d-flex align-items-start gap-3 mb-3">
@@ -499,7 +505,9 @@ export default function HomePage() {
                         <FaStar className="text-te-gold me-1" />
                         {agency.rating} ({agency.reviewCount})
                       </span>
-                      <span className="text-muted">{agency.packagesOffered} Curated Tours</span>
+                      <span className="text-muted">
+                        {agencyPkgCount} {agencyPkgCount === 1 ? 'Curated Tour' : 'Curated Tours'}
+                      </span>
                     </div>
                     <Link
                       to={`/packages?agency=${encodeURIComponent(agency.id)}`}
@@ -510,7 +518,8 @@ export default function HomePage() {
                   </div>
                 </Card>
               </Col>
-            ))}
+              );
+            })}
           </Row>
         </Container>
       </section>

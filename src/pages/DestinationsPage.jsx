@@ -8,9 +8,10 @@ import {
   FaMapMarkerAlt,
   FaMountain,
 } from 'react-icons/fa';
-import { destinations } from '../data/keralaData';
+import { useSelector } from 'react-redux';
 
 export default function DestinationsPage() {
+  const { destinations, packages } = useSelector((state) => state.catalog);
   const [selectedGalleryImg, setSelectedGalleryImg] = useState('/images/munnar.jpg');
   const [regionFilter, setRegionFilter] = useState('All');
 
@@ -146,7 +147,11 @@ export default function DestinationsPage() {
           </div>
 
           <Row className="g-4">
-            {filteredDestinations.map((dest) => (
+            {filteredDestinations.map((dest) => {
+              const destPackageCount = packages.filter(
+                (pkg) => pkg.destination === dest.name
+              ).length;
+              return (
               <Col key={dest.id} lg={6}>
                 <Card className="border rounded-4 overflow-hidden shadow-sm h-100">
                   <div className="position-relative" style={{ height: '290px' }}>
@@ -169,7 +174,7 @@ export default function DestinationsPage() {
                       text="dark"
                       className="position-absolute bottom-0 end-0 m-3 px-3 py-2"
                     >
-                      {dest.packageCount} Packages
+                      {destPackageCount} {destPackageCount === 1 ? 'Package' : 'Packages'}
                     </Badge>
                   </div>
 
@@ -224,7 +229,8 @@ export default function DestinationsPage() {
                   </Card.Body>
                 </Card>
               </Col>
-            ))}
+              );
+            })}
           </Row>
         </Container>
       </section>

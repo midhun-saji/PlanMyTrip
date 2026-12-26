@@ -1,9 +1,10 @@
+import { useSelector } from 'react-redux';
 import { Badge, Card, Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { FaCheckCircle, FaMapMarkerAlt, FaPhoneAlt, FaStar } from 'react-icons/fa';
-import { agencies } from '../data/keralaData';
 
 export default function AgenciesPage() {
+  const { agencies, packages } = useSelector((state) => state.catalog);
   return (
     <>
       <section
@@ -27,7 +28,11 @@ export default function AgenciesPage() {
       <section className="te-section bg-te-pearl">
         <Container>
           <Row className="g-4">
-            {agencies.map((agency) => (
+            {agencies.map((agency) => {
+              const agencyPkgCount = packages.filter(
+                (pkg) => pkg.agencyId === agency.id
+              ).length;
+              return (
               <Col key={agency.id} lg={6}>
                 <Card className="border rounded-4 p-4 shadow-sm h-100 te-hover-lift">
                   <div className="d-flex align-items-start gap-3 mb-3">
@@ -71,12 +76,13 @@ export default function AgenciesPage() {
                       to={`/packages?agency=${encodeURIComponent(agency.id)}`}
                       className="btn btn-primary rounded-pill btn-sm px-4"
                     >
-                      View {agency.packagesOffered} Packages
+                      View {agencyPkgCount} {agencyPkgCount === 1 ? 'Package' : 'Packages'}
                     </Link>
                   </div>
                 </Card>
               </Col>
-            ))}
+              );
+            })}
           </Row>
         </Container>
       </section>
