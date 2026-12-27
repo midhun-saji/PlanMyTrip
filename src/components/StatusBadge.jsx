@@ -12,6 +12,7 @@ const BADGE_VARIANTS = {
   awaiting: 'bg-warning-subtle text-warning-emphasis',
   completed: 'bg-primary-subtle text-primary-emphasis',
   cancelled: 'bg-danger-subtle text-danger',
+  suspended: 'bg-danger-subtle text-danger',
 };
 
 export default function StatusBadge({ status }) {

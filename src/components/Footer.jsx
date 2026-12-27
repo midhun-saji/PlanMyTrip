@@ -87,17 +87,17 @@ export default function Footer() {
 
             <div className="pt-3 border-top border-light border-opacity-10">
               <span className="d-block text-uppercase fw-semibold text-te-aqua mb-2" style={{ letterSpacing: '0.12em', fontSize: '0.68rem' }}>
-                UI Dashboard Previews
+                Portal Access
               </span>
               <div className="d-flex flex-wrap gap-2">
-                <Link to="/dashboard/customer">
-                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Customer</Badge>
+                <Link to="/login">
+                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Sign In</Badge>
                 </Link>
-                <Link to="/dashboard/agency">
-                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Agency</Badge>
+                <Link to="/register/customer">
+                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Customer Sign Up</Badge>
                 </Link>
-                <Link to="/dashboard/admin">
-                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Admin</Badge>
+                <Link to="/contact">
+                  <Badge pill bg="light" className="bg-opacity-10 text-light fw-normal px-3 py-2">Contact Desk</Badge>
                 </Link>
               </div>
             </div>
@@ -109,7 +109,7 @@ export default function Footer() {
           <div className="d-flex gap-3">
             <Link to="/login" className="text-light text-opacity-50">Login</Link>
             <Link to="/register/customer" className="text-light text-opacity-50">Customer Sign Up</Link>
-            <Link to="/register/agency" className="text-light text-opacity-50">Agency Partner</Link>
+            <Link to="/contact" className="text-light text-opacity-50">Contact</Link>
           </div>
         </div>
       </Container>

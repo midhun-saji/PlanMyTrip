@@ -1,38 +1,73 @@
 import { useState } from 'react';
-import { Card, Col, ProgressBar, Row, Table } from 'react-bootstrap';
+import { Alert, Card, Col, Form, InputGroup, ProgressBar, Row, Table } from 'react-bootstrap';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, Route, Routes } from 'react-router-dom';
 import {
   FaBoxOpen,
   FaBuilding,
   FaChartBar,
-  FaCheck,
-  FaClock,
   FaCommentDots,
+  FaEye,
+  FaEyeSlash,
   FaHome,
+  FaPlusCircle,
   FaSuitcase,
-  FaTimes,
+  FaTrash,
   FaUsers,
 } from 'react-icons/fa';
 import DashboardLayout from '../../components/DashboardLayout';
 import StatusBadge from '../../components/StatusBadge';
-import { agencies, packages } from '../../data/keralaData';
 import {
-  adminCustomers,
   adminDestinationDistribution,
-  adminFeedbackModeration,
   adminMonthlyBookingsChart,
-  adminStats,
-  agencyBookingsData,
-  pendingAgencies,
 } from '../../data/dashboardData';
+import {
+  addAgencyByAdmin,
+  deletePackage,
+  removeAgency,
+  toggleAgencyAccess,
+} from '../../store/slices/catalogSlice';
+import { deleteFeedback } from '../../store/slices/feedbackSlice';
 
 function AdminOverview() {
+  const { agencies, packages } = useSelector((state) => state.catalog);
+  const bookings = useSelector((state) => state.bookings.items);
+  const customers = useSelector((state) => state.users.customers);
+
+  const activeAgencies = agencies.filter(
+    (a) => a.status === 'Active' || a.status === 'Approved'
+  );
+  const suspendedCount = agencies.filter((a) => a.status === 'Suspended').length;
   const maxBookings = Math.max(...adminMonthlyBookingsChart.map((m) => m.bookings));
+  const totalVolume = bookings.reduce((s, b) => s + Number(b.amount || 0), 0);
+
+  const liveStats = [
+    {
+      label: 'Registered Customers',
+      value: customers.length.toLocaleString('en-IN'),
+      change: 'Active TravelEase accounts',
+    },
+    {
+      label: 'Registered Agencies',
+      value: String(activeAgencies.length),
+      change: suspendedCount > 0 ? `${suspendedCount} Suspended` : 'Authorized Portal Access',
+    },
+    {
+      label: 'Curated Packages',
+      value: String(packages.length),
+      change: 'Across 8 Destinations',
+    },
+    {
+      label: 'Platform Bookings',
+      value: String(bookings.length),
+      change: `₹${(totalVolume / 100000).toFixed(1)}L Volume`,
+    },
+  ];
 
   return (
     <div className="d-flex flex-column gap-4">
       <Row className="g-4">
-        {adminStats.map((stat, idx) => (
+        {liveStats.map((stat, idx) => (
           <Col key={stat.label} sm={6} xl={3}>
             <Card className="border rounded-4 shadow-sm p-4 h-100 te-hover-lift">
               <div className="d-flex justify-content-between align-items-start mb-3">
@@ -118,13 +153,13 @@ function AdminOverview() {
       <Card className="border rounded-4 shadow-sm p-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h2 className="h4 mb-0">Pending Agency Approvals</h2>
+            <h2 className="h4 mb-0">Registered Agencies</h2>
             <span className="small text-muted">
-              Newly registered Kerala travel operators awaiting credential sign-off
+              Only agencies in this list can log in and access the Agency Dashboard
             </span>
           </div>
-          <Link to="/dashboard/admin/agencies" className="small fw-semibold text-te-teal">
-            Manage All Agencies →
+          <Link to="/dashboard/admin/agencies" className="btn btn-primary btn-sm rounded-pill px-4">
+            <FaPlusCircle className="me-1" size={11} /> Add / Manage Agencies
           </Link>
         </div>
 
@@ -134,122 +169,7 @@ function AdminOverview() {
               <th>Agency</th>
               <th>Location</th>
               <th>Tourism License</th>
-              <th>Submitted</th>
-              <th>Status</th>
-              <th>Decision</th>
-            </tr>
-          </thead>
-          <tbody className="small">
-            {pendingAgencies.map((pa) => (
-              <tr key={pa.id}>
-                <td>
-                  <strong className="d-block">{pa.name}</strong>
-                  <small className="text-muted">{pa.contactPerson} · {pa.email}</small>
-                </td>
-                <td>{pa.location}</td>
-                <td className="fw-medium">{pa.licenseNo}</td>
-                <td>{pa.submittedOn}</td>
-                <td><StatusBadge status={pa.status} /></td>
-                <td>
-                  <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-sm btn-success rounded-pill px-3">
-                      <FaCheck size={10} /> Approve
-                    </button>
-                    <button type="button" className="btn btn-sm btn-outline-danger rounded-pill px-3">
-                      <FaTimes size={10} /> Decline
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </Card>
-    </div>
-  );
-}
-
-function AdminAgenciesPage() {
-  const [tab, setTab] = useState('pending');
-
-  return (
-    <Card className="border rounded-4 shadow-sm p-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-          <h2 className="h3 mb-1">Agency Directory & Approvals</h2>
-          <p className="small text-muted mb-0">
-            Inspect verified Kerala partners and review incoming registrations.
-          </p>
-        </div>
-        <div className="d-flex gap-2">
-          <button
-            type="button"
-            onClick={() => setTab('pending')}
-            className={`btn btn-sm rounded-pill px-4 ${
-              tab === 'pending' ? 'btn-te-gold' : 'btn-outline-primary'
-            }`}
-          >
-            <FaClock size={11} className="me-1" /> Pending Approvals ({pendingAgencies.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('registered')}
-            className={`btn btn-sm rounded-pill px-4 ${
-              tab === 'registered' ? 'btn-primary' : 'btn-outline-primary'
-            }`}
-          >
-            Registered Agencies ({agencies.length})
-          </button>
-        </div>
-      </div>
-
-      {tab === 'pending' ? (
-        <Table responsive hover className="align-middle mb-0">
-          <thead className="table-light small text-uppercase">
-            <tr>
-              <th>ID</th>
-              <th>Agency Name</th>
               <th>Contact</th>
-              <th>Location</th>
-              <th>License ID</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody className="small">
-            {pendingAgencies.map((pa) => (
-              <tr key={pa.id}>
-                <td className="fw-semibold">{pa.id}</td>
-                <td>
-                  <strong>{pa.name}</strong>
-                  <small className="d-block text-muted">{pa.packagesDrafted} packages drafted</small>
-                </td>
-                <td>
-                  <span className="d-block">{pa.contactPerson}</span>
-                  <small className="text-muted">{pa.email}</small>
-                </td>
-                <td>{pa.location}</td>
-                <td>{pa.licenseNo}</td>
-                <td><StatusBadge status={pa.status} /></td>
-                <td>
-                  <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-sm btn-success rounded-pill px-3">Approve</button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary rounded-pill px-3">Review</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      ) : (
-        <Table responsive hover className="align-middle mb-0">
-          <thead className="table-light small text-uppercase">
-            <tr>
-              <th>Agency</th>
-              <th>Location</th>
-              <th>Specialty</th>
-              <th>Packages</th>
-              <th>Rating</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -261,20 +181,303 @@ function AdminAgenciesPage() {
                   <small className="text-muted">{a.contactEmail}</small>
                 </td>
                 <td>{a.location}</td>
-                <td>{a.specialty}</td>
-                <td>{a.packagesOffered}</td>
-                <td className="fw-semibold">{a.rating} ★</td>
-                <td><StatusBadge status="Approved" /></td>
+                <td className="fw-medium">{a.licenseNo}</td>
+                <td>{a.contactPerson || a.phone}</td>
+                <td><StatusBadge status={a.status || 'Active'} /></td>
               </tr>
             ))}
           </tbody>
         </Table>
+      </Card>
+    </div>
+  );
+}
+
+function AdminAgenciesPage() {
+  const dispatch = useDispatch();
+  const { agencies, packages } = useSelector((state) => state.catalog);
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState('');
+  const [location, setLocation] = useState('Fort Kochi, Ernakulam');
+  const [contactPerson, setContactPerson] = useState('');
+  const [phone, setPhone] = useState('');
+  const [licenseNo, setLicenseNo] = useState('');
+  const [specialty, setSpecialty] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState(null);
+
+  const handleAddAgency = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setFeedbackMsg(null);
+    const res = await dispatch(
+      addAgencyByAdmin({
+        name,
+        location,
+        contactPerson,
+        contactEmail,
+        phone,
+        licenseNo,
+        specialty,
+        password,
+      })
+    );
+    setSubmitting(false);
+
+    if (addAgencyByAdmin.fulfilled.match(res)) {
+      setFeedbackMsg({
+        type: 'success',
+        text: `Agency "${name}" added! They can now sign in at /login using ${contactEmail} to access the Agency Dashboard.`,
+      });
+      setName('');
+      setContactPerson('');
+      setPhone('');
+      setLicenseNo('');
+      setSpecialty('');
+      setContactEmail('');
+      setPassword('');
+      setShowAddForm(false);
+    } else {
+      setFeedbackMsg({
+        type: 'danger',
+        text: res.payload || 'Unable to register agency.',
+      });
+    }
+  };
+
+  return (
+    <div className="d-flex flex-column gap-4">
+      {feedbackMsg && (
+        <Alert
+          variant={feedbackMsg.type}
+          dismissible
+          onClose={() => setFeedbackMsg(null)}
+          className="rounded-4 small mb-0"
+        >
+          {feedbackMsg.text}
+        </Alert>
       )}
-    </Card>
+
+      <Card className="border rounded-4 shadow-sm p-4">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h2 className="h3 mb-1">Registered Agencies ({agencies.length})</h2>
+            <p className="small text-muted mb-0">
+              Add authorized Kerala travel agencies and control their Agency Dashboard access.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2"
+          >
+            <FaPlusCircle size={13} />
+            <span>{showAddForm ? 'Close Form' : 'Add Registered Agency'}</span>
+          </button>
+        </div>
+
+        {showAddForm && (
+          <div className="p-4 rounded-4 border bg-te-pearl mb-4">
+            <h3 className="h5 mb-3">Register New Travel Agency</h3>
+            <Form onSubmit={handleAddAgency}>
+              <Row className="g-3">
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Agency Name</Form.Label>
+                    <Form.Control
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Kannur Coastal Voyages"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Base City / Location</Form.Label>
+                    <Form.Control
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="e.g. Kannur, North Kerala"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={4}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Contact Person</Form.Label>
+                    <Form.Control
+                      value={contactPerson}
+                      onChange={(e) => setContactPerson(e.target.value)}
+                      placeholder="e.g. Arjun Nair"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={4}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Phone Number</Form.Label>
+                    <Form.Control
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98470 00000"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={4}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Tourism License No.</Form.Label>
+                    <Form.Control
+                      value={licenseNo}
+                      onChange={(e) => setLicenseNo(e.target.value)}
+                      placeholder="KRL-TOUR-2026-101"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={12}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Specialty & Description</Form.Label>
+                    <Form.Control
+                      value={specialty}
+                      onChange={(e) => setSpecialty(e.target.value)}
+                      placeholder="e.g. Heritage stays & North Kerala beach retreats"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Agency Login Email</Form.Label>
+                    <Form.Control
+                      type="email"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      placeholder="agency@example.com"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label className="small fw-semibold">Agency Login Password</Form.Label>
+                    <InputGroup>
+                      <Form.Control
+                        type={showPassword ? 'text' : 'password'}
+                        className="border-end-0"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Create login password"
+                        required
+                      />
+                      <InputGroup.Text
+                        role="button"
+                        onClick={() => setShowPassword((p) => !p)}
+                        className="bg-white text-muted"
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {showPassword ? <FaEyeSlash /> : <FaEye />}
+                      </InputGroup.Text>
+                    </InputGroup>
+                  </Form.Group>
+                </Col>
+                <Col xs={12} className="pt-2 d-flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn btn-te-gold rounded-pill px-4"
+                  >
+                    {submitting ? 'Adding Agency...' : 'Save & Grant Agency Access'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddForm(false)}
+                    className="btn btn-outline-primary rounded-pill px-4"
+                  >
+                    Cancel
+                  </button>
+                </Col>
+              </Row>
+            </Form>
+          </div>
+        )}
+
+        <Table responsive hover className="align-middle mb-0">
+          <thead className="table-light small text-uppercase">
+            <tr>
+              <th>Agency</th>
+              <th>Location</th>
+              <th>Specialty & License</th>
+              <th>Packages</th>
+              <th>Rating</th>
+              <th>Access Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody className="small">
+            {agencies.map((a) => {
+              const isActive = a.status === 'Active' || a.status === 'Approved';
+              return (
+                <tr key={a.id}>
+                  <td>
+                    <strong className="d-block">{a.name}</strong>
+                    <small className="text-muted">{a.contactEmail}</small>
+                  </td>
+                  <td>{a.location}</td>
+                  <td>
+                    <span className="d-block">{a.specialty}</span>
+                    <small className="text-muted">{a.licenseNo}</small>
+                  </td>
+                  <td>{packages.filter((p) => p.agencyId === a.id).length}</td>
+                  <td className="fw-semibold">{a.rating} ★</td>
+                  <td><StatusBadge status={isActive ? 'Active' : 'Suspended'} /></td>
+                  <td>
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          dispatch(
+                            toggleAgencyAccess({
+                              id: a.id,
+                              status: isActive ? 'Suspended' : 'Active',
+                            })
+                          )
+                        }
+                        className={`btn btn-sm rounded-pill px-3 ${
+                          isActive ? 'btn-outline-warning' : 'btn-outline-success'
+                        }`}
+                      >
+                        {isActive ? 'Suspend' : 'Enable'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatch(removeAgency(a.id))}
+                        className="btn btn-outline-danger rounded-pill btn-sm px-2"
+                        aria-label={`Remove ${a.name}`}
+                        title="Remove agency and revoke access"
+                      >
+                        <FaTrash size={11} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      </Card>
+    </div>
   );
 }
 
 function AdminCustomersPage() {
+  const customers = useSelector((state) => state.users.customers);
+
   return (
     <Card className="border rounded-4 shadow-sm p-4">
       <h2 className="h3 mb-1">Registered Customers</h2>
@@ -292,20 +495,28 @@ function AdminCustomersPage() {
           </tr>
         </thead>
         <tbody className="small">
-          {adminCustomers.map((c) => (
-            <tr key={c.id}>
-              <td className="fw-semibold">{c.id}</td>
-              <td>
-                <strong className="d-block">{c.name}</strong>
-                <small className="text-muted">{c.email}</small>
+          {customers.length === 0 ? (
+            <tr>
+              <td colSpan={7} className="text-center text-muted py-4">
+                No registered customers yet. New travellers can register via Customer Registration.
               </td>
-              <td>{c.city}</td>
-              <td>{c.bookings}</td>
-              <td className="fw-semibold">{c.totalSpend}</td>
-              <td>{c.joined}</td>
-              <td><StatusBadge status={c.status} /></td>
             </tr>
-          ))}
+          ) : (
+            customers.map((c) => (
+              <tr key={c.id}>
+                <td className="fw-semibold">{c.id}</td>
+                <td>
+                  <strong className="d-block">{c.name}</strong>
+                  <small className="text-muted">{c.email}</small>
+                </td>
+                <td>{c.city}</td>
+                <td>{c.bookings ?? 0}</td>
+                <td className="fw-semibold">{c.totalSpend || '₹0'}</td>
+                <td>{c.joined || c.memberSince}</td>
+                <td><StatusBadge status={c.status || 'Active'} /></td>
+              </tr>
+            ))
+          )}
         </tbody>
       </Table>
     </Card>
@@ -313,6 +524,9 @@ function AdminCustomersPage() {
 }
 
 function AdminPackagesPage() {
+  const dispatch = useDispatch();
+  const packages = useSelector((state) => state.catalog.packages);
+
   return (
     <Card className="border rounded-4 shadow-sm p-4">
       <h2 className="h3 mb-1">Platform Package Management</h2>
@@ -327,6 +541,7 @@ function AdminPackagesPage() {
             <th>Price</th>
             <th>Rating</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody className="small">
@@ -339,9 +554,19 @@ function AdminPackagesPage() {
               <td>{p.agencyName}</td>
               <td>{p.destination}</td>
               <td>{p.duration}</td>
-              <td className="fw-semibold">₹{p.price.toLocaleString('en-IN')}</td>
+              <td className="fw-semibold">₹{Number(p.price).toLocaleString('en-IN')}</td>
               <td>{p.rating} ★</td>
-              <td><StatusBadge status="Active" /></td>
+              <td><StatusBadge status={p.status || 'Active'} /></td>
+              <td>
+                <button
+                  type="button"
+                  onClick={() => dispatch(deletePackage(p.id))}
+                  className="btn btn-outline-danger rounded-pill btn-sm px-2"
+                  aria-label={`Delete ${p.title}`}
+                >
+                  <FaTrash size={11} />
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -351,6 +576,8 @@ function AdminPackagesPage() {
 }
 
 function AdminBookingsPage() {
+  const bookings = useSelector((state) => state.bookings.items);
+
   return (
     <Card className="border rounded-4 shadow-sm p-4">
       <h2 className="h3 mb-1">Platform Booking Overview</h2>
@@ -368,17 +595,25 @@ function AdminBookingsPage() {
           </tr>
         </thead>
         <tbody className="small">
-          {agencyBookingsData.map((b) => (
-            <tr key={b.id}>
-              <td className="fw-semibold">{b.id}</td>
-              <td>{b.customer}</td>
-              <td>{b.packageTitle}</td>
-              <td>{b.travelDate}</td>
-              <td>{b.guests}</td>
-              <td className="fw-semibold">₹{b.totalAmount.toLocaleString('en-IN')}</td>
-              <td><StatusBadge status={b.status} /></td>
+          {bookings.length === 0 ? (
+            <tr>
+              <td colSpan={7} className="text-center text-muted py-4">
+                No bookings yet across partner agencies.
+              </td>
             </tr>
-          ))}
+          ) : (
+            bookings.map((b) => (
+              <tr key={b.id}>
+                <td className="fw-semibold">{b.id}</td>
+                <td>{b.customerName}</td>
+                <td>{b.packageTitle}</td>
+                <td>{b.travelDates}</td>
+                <td>{b.guests}</td>
+                <td className="fw-semibold">₹{Number(b.amount).toLocaleString('en-IN')}</td>
+                <td><StatusBadge status={b.status} /></td>
+              </tr>
+            ))
+          )}
         </tbody>
       </Table>
     </Card>
@@ -386,10 +621,13 @@ function AdminBookingsPage() {
 }
 
 function AdminFeedbackPage() {
+  const dispatch = useDispatch();
+  const feedbackItems = useSelector((state) => state.feedback.items);
+
   return (
     <Card className="border rounded-4 shadow-sm p-4">
-      <h2 className="h3 mb-1">Feedback & Review Moderation</h2>
-      <p className="small text-muted mb-4">Curate featured testimonials and moderate guest submissions.</p>
+      <h2 className="h3 mb-1">Customer Feedback</h2>
+      <p className="small text-muted mb-4">View guest reviews across packages or delete a review.</p>
       <Table responsive hover className="align-middle mb-0">
         <thead className="table-light small text-uppercase">
           <tr>
@@ -398,26 +636,43 @@ function AdminFeedbackPage() {
             <th>Package & Agency</th>
             <th>Excerpt</th>
             <th>Rating</th>
-            <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody className="small">
-          {adminFeedbackModeration.map((f) => (
-            <tr key={f.id}>
-              <td className="fw-semibold">{f.id}</td>
-              <td>
-                <strong className="d-block">{f.customer}</strong>
-                <small className="text-muted">{f.date}</small>
+          {feedbackItems.length === 0 ? (
+            <tr>
+              <td colSpan={6} className="text-center text-muted py-4">
+                No customer feedback available yet.
               </td>
-              <td>
-                <strong className="d-block">{f.packageTitle}</strong>
-                <small className="text-muted">{f.agencyName}</small>
-              </td>
-              <td style={{ maxWidth: '280px' }}>“{f.excerpt}”</td>
-              <td className="fw-semibold">{f.rating} ★</td>
-              <td><StatusBadge status={f.status} /></td>
             </tr>
-          ))}
+          ) : (
+            feedbackItems.map((f) => (
+              <tr key={f.id}>
+                <td className="fw-semibold">{f.id}</td>
+                <td>
+                  <strong className="d-block">{f.customerName}</strong>
+                  <small className="text-muted">{f.date}</small>
+                </td>
+                <td>
+                  <strong className="d-block">{f.packageTitle}</strong>
+                  <small className="text-muted">{f.agencyName}</small>
+                </td>
+                <td style={{ maxWidth: '280px' }}>“{f.comment}”</td>
+                <td className="fw-semibold">{f.rating} ★</td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() => dispatch(deleteFeedback(f.id))}
+                    className="btn btn-outline-danger rounded-pill btn-sm px-3 d-inline-flex align-items-center gap-1"
+                    aria-label="Delete review"
+                  >
+                    <FaTrash size={11} /> Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </Table>
     </Card>
@@ -427,7 +682,7 @@ function AdminFeedbackPage() {
 export default function AdminDashboard() {
   const navItems = [
     { to: '/dashboard/admin', label: 'Dashboard Overview', icon: <FaHome />, end: true },
-    { to: '/dashboard/admin/agencies', label: 'Agencies & Approvals', icon: <FaBuilding /> },
+    { to: '/dashboard/admin/agencies', label: 'Registered Agencies', icon: <FaBuilding /> },
     { to: '/dashboard/admin/customers', label: 'Customer List', icon: <FaUsers /> },
     { to: '/dashboard/admin/packages', label: 'Package Management', icon: <FaBoxOpen /> },
     { to: '/dashboard/admin/bookings', label: 'Booking Overview', icon: <FaSuitcase /> },

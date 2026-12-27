@@ -1,16 +1,48 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Card, Col, Form, InputGroup, Row } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { clearAuthError, registerCustomer } from '../store/slices/authSlice';
+import { fetchCustomers } from '../store/slices/usersSlice';
 import BrandLogo from '../components/BrandLogo';
 
 export default function CustomerRegisterPage() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { loading, error } = useSelector((state) => state.auth);
 
-  const handleSubmit = (e) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setLocalError('');
+    if (password !== confirmPassword) {
+      setLocalError('Passwords do not match.');
+      return;
+    }
+
+    const res = await dispatch(registerCustomer({ name, phone, email, city, password }));
+    if (registerCustomer.fulfilled.match(res)) {
+      dispatch(fetchCustomers());
+      navigate('/login', {
+        state: {
+          email: email.trim(),
+          notice: 'Registration successful! Please log in with your email and password.',
+        },
+      });
+    }
   };
 
   return (
@@ -47,8 +79,8 @@ export default function CustomerRegisterPage() {
               >
                 <FaArrowLeft size={11} /> Back to Home
               </Link>
-              <Link to="/register/agency" className="small fw-medium">
-                Register as Agency →
+              <Link to="/login" className="small fw-medium">
+                Sign In →
               </Link>
             </div>
 
@@ -57,12 +89,9 @@ export default function CustomerRegisterPage() {
               Join TravelEase to plan and track your personalized Kerala journeys.
             </p>
 
-            {submitted && (
-              <Alert variant="success" className="small rounded-3">
-                UI Preview: Customer account form validated!{' '}
-                <Link to="/dashboard/customer" className="fw-semibold">
-                  Open Customer Dashboard →
-                </Link>
+            {(localError || error) && (
+              <Alert variant="danger" className="small rounded-3">
+                {localError || error}
               </Alert>
             )}
 
@@ -71,25 +100,45 @@ export default function CustomerRegisterPage() {
                 <Col md={6}>
                   <Form.Group>
                     <Form.Label className="small fw-semibold">Full Name</Form.Label>
-                    <Form.Control placeholder="e.g. Aarav Menon" required />
+                    <Form.Control
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Aarav Menon"
+                      required
+                    />
                   </Form.Group>
                 </Col>
                 <Col md={6}>
                   <Form.Group>
                     <Form.Label className="small fw-semibold">Phone Number</Form.Label>
-                    <Form.Control placeholder="+91 98470 00000" required />
+                    <Form.Control
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98470 00000"
+                      required
+                    />
                   </Form.Group>
                 </Col>
                 <Col md={12}>
                   <Form.Group>
                     <Form.Label className="small fw-semibold">Email Address</Form.Label>
-                    <Form.Control type="email" placeholder="you@example.com" required />
+                    <Form.Control
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      required
+                    />
                   </Form.Group>
                 </Col>
                 <Col md={12}>
                   <Form.Group>
                     <Form.Label className="small fw-semibold">City & State</Form.Label>
-                    <Form.Control placeholder="e.g. Bengaluru, Karnataka" />
+                    <Form.Control
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="e.g. Bengaluru, Karnataka"
+                    />
                   </Form.Group>
                 </Col>
                 <Col md={6}>
@@ -99,6 +148,8 @@ export default function CustomerRegisterPage() {
                       <Form.Control
                         type={showPassword ? 'text' : 'password'}
                         className="border-end-0"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                         placeholder="Create password"
                         required
                       />
@@ -118,6 +169,8 @@ export default function CustomerRegisterPage() {
                     <Form.Label className="small fw-semibold">Confirm Password</Form.Label>
                     <Form.Control
                       type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repeat password"
                       required
                     />
@@ -133,8 +186,12 @@ export default function CustomerRegisterPage() {
                   />
                 </Col>
                 <Col xs={12} className="pt-1">
-                  <button type="submit" className="btn btn-primary rounded-pill w-100 py-3">
-                    Create Customer Account
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn btn-primary rounded-pill w-100 py-3"
+                  >
+                    {loading ? 'Creating Account...' : 'Create Customer Account'}
                   </button>
                 </Col>
               </Row>
@@ -152,4 +209,3 @@ export default function CustomerRegisterPage() {
     </div>
   );
 }
-

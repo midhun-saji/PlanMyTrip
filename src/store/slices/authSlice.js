@@ -104,7 +104,6 @@ export const registerCustomer = createAsyncThunk(
         phone: phone.trim(),
         city: city.trim() || 'Kochi, Kerala',
         memberSince: 'December 2026',
-        tier: 'Emerald Voyager',
         initials: initials || 'TE',
         bookings: 0,
         totalSpend: '₹0',

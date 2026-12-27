@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Container, Nav, Navbar as BsNavbar } from 'react-bootstrap';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa';
+import { logout } from '../store/slices/authSlice';
 import BrandLogo from './BrandLogo';
 
 const HERO_ROUTES = ['/', '/destinations', '/packages', '/agencies', '/about', '/contact'];
@@ -10,6 +12,9 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
 
   const useSolid = scrolled || !HERO_ROUTES.includes(pathname);
 
@@ -23,6 +28,11 @@ export default function Navbar() {
   useEffect(() => {
     setExpanded(false);
   }, [pathname]);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/');
+  };
 
   return (
     <BsNavbar
@@ -65,12 +75,32 @@ export default function Navbar() {
           </Nav>
 
           <div className="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0">
-            <Link to="/login" className="btn btn-outline-light rounded-pill btn-sm px-4 py-2">
-              Login
-            </Link>
-            <Link to="/register/customer" className="btn btn-te-gold rounded-pill btn-sm px-4 py-2">
-              Register
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  to={`/dashboard/${user.role}`}
+                  className="btn btn-te-gold rounded-pill btn-sm px-4 py-2"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="btn btn-outline-light rounded-pill btn-sm px-4 py-2"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-outline-light rounded-pill btn-sm px-4 py-2">
+                  Login
+                </Link>
+                <Link to="/register/customer" className="btn btn-te-gold rounded-pill btn-sm px-4 py-2">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </BsNavbar.Collapse>
       </Container>

@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Alert, Badge, Card, Col, Form, Row, Table } from 'react-bootstrap';
-import { Link, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Alert, Card, Col, Form, Row, Table } from 'react-bootstrap';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import {
   FaCalendarCheck,
   FaCommentDots,
@@ -15,16 +16,79 @@ import {
 } from 'react-icons/fa';
 import DashboardLayout from '../../components/DashboardLayout';
 import StatusBadge from '../../components/StatusBadge';
-import {
-  customerBookings,
-  customerFeedbackList,
-  customerProfile,
-} from '../../data/dashboardData';
+import { customerProfile } from '../../data/dashboardData';
+import { updateBookingStatus } from '../../store/slices/bookingSlice';
+import { submitFeedback } from '../../store/slices/feedbackSlice';
+
+function useCustomerContext() {
+  const user = useSelector((state) => state.auth.user);
+  const allBookings = useSelector((state) => state.bookings.items);
+  const allFeedback = useSelector((state) => state.feedback.items);
+  const packages = useSelector((state) => state.catalog.packages);
+
+  const profile =
+    user && user.role === 'customer'
+      ? {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone || '+91 98470 54321',
+          city: user.city || 'Bengaluru, Karnataka',
+          memberSince: user.memberSince || 'March 2025',
+          initials:
+            user.initials ||
+            user.name
+              .split(/\s+/)
+              .map((w) => w[0])
+              .slice(0, 2)
+              .join('')
+              .toUpperCase(),
+        }
+      : { id: 'USR-CUST-1', ...customerProfile };
+
+  const myBookings = allBookings.filter(
+    (b) =>
+      b.customerId === profile.id ||
+      b.customerEmail === profile.email ||
+      (!user && !b.customerId)
+  );
+
+  const myFeedback = allFeedback.filter(
+    (f) => f.customerId === profile.id || f.customerName === profile.name
+  );
+
+  return { profile, myBookings, myFeedback, packages };
+}
 
 function CustomerOverview() {
-  const upcomingTrips = customerBookings.filter(
-    (b) => b.status === 'Confirmed' || b.status === 'Upcoming'
+  const { profile, myBookings, myFeedback } = useCustomerContext();
+  const upcomingTrips = myBookings.filter(
+    (b) => b.status === 'Pending' || b.status === 'Confirmed' || b.status === 'Upcoming'
   );
+  const uniqueDestinations = new Set(myBookings.map((b) => b.destination)).size;
+
+  const stats = [
+    {
+      label: 'Total Bookings',
+      value: String(myBookings.length).padStart(2, '0'),
+      note: `${myBookings.filter((b) => b.status === 'Completed').length} Completed · ${upcomingTrips.length} Upcoming`,
+    },
+    {
+      label: 'Upcoming Trips',
+      value: String(upcomingTrips.length).padStart(2, '0'),
+      note: upcomingTrips[0] ? `Next: ${upcomingTrips[0].destination}` : 'Plan your next escape',
+    },
+    {
+      label: 'Destinations Visited',
+      value: String(uniqueDestinations).padStart(2, '0'),
+      note: 'Across Kerala regions',
+    },
+    {
+      label: 'Reviews Shared',
+      value: String(myFeedback.length).padStart(2, '0'),
+      note: 'Verified feedback',
+    },
+  ];
 
   return (
     <div className="d-flex flex-column gap-4">
@@ -37,11 +101,10 @@ function CustomerOverview() {
             <div>
               <span className="te-eyebrow text-te-aqua">Traveller Sanctuary</span>
               <h2 className="display-6 text-white mb-2">
-                Welcome back, {customerProfile.name}
+                Welcome back, {profile.name}
               </h2>
               <p className="text-light text-opacity-85 mb-4" style={{ maxWidth: '520px' }}>
-                Your upcoming Alleppey backwater voyage departs in 12 days. Review your
-                itineraries, booking statuses, and past travel reflections below.
+                Review your live Kerala itineraries, manage booking statuses, and share travel reflections directly with our partner agencies.
               </p>
             </div>
             <div className="d-flex flex-wrap gap-2">
@@ -65,32 +128,29 @@ function CustomerOverview() {
                 className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 bg-te-navy border border-2"
                 style={{ width: '58px', height: '58px', borderColor: '#D9AD69', fontSize: '1.15rem' }}
               >
-                {customerProfile.initials}
+                {profile.initials}
               </div>
               <div>
-                <h3 className="h5 mb-1">{customerProfile.name}</h3>
-                <Badge pill bg="warning-subtle" className="text-warning-emphasis px-3 py-1">
-                  {customerProfile.tier}
-                </Badge>
+                <h3 className="h5 mb-0">{profile.name}</h3>
               </div>
             </div>
 
             <div className="d-flex flex-column gap-2 small text-muted">
               <div className="d-flex align-items-center gap-2">
                 <FaEnvelope className="text-te-teal" />
-                <span>{customerProfile.email}</span>
+                <span>{profile.email}</span>
               </div>
               <div className="d-flex align-items-center gap-2">
                 <FaPhoneAlt className="text-te-teal" />
-                <span>{customerProfile.phone}</span>
+                <span>{profile.phone}</span>
               </div>
               <div className="d-flex align-items-center gap-2">
                 <FaMapMarkerAlt className="text-te-teal" />
-                <span>{customerProfile.city}</span>
+                <span>{profile.city}</span>
               </div>
               <div className="d-flex align-items-center gap-2">
                 <FaUserCircle className="text-te-teal" />
-                <span>Member since {customerProfile.memberSince}</span>
+                <span>Member since {profile.memberSince}</span>
               </div>
             </div>
           </Card>
@@ -98,7 +158,7 @@ function CustomerOverview() {
       </Row>
 
       <Row className="g-4">
-        {customerProfile.stats.map((stat, idx) => (
+        {stats.map((stat, idx) => (
           <Col key={stat.label} sm={6} xl={3}>
             <Card className="border rounded-4 shadow-sm p-4 h-100 te-hover-lift">
               <div className="d-flex justify-content-between align-items-start mb-3">
@@ -133,40 +193,49 @@ function CustomerOverview() {
           </Link>
         </div>
 
-        <Row className="g-3">
-          {upcomingTrips.map((trip) => (
-            <Col key={trip.id} lg={6}>
-              <div className="border rounded-4 p-3 d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
-                <img
-                  src={trip.image}
-                  alt={trip.destination}
-                  className="rounded-3 flex-shrink-0 object-fit-cover"
-                  style={{ width: '115px', height: '92px' }}
-                />
-                <div className="flex-grow-1">
-                  <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
-                    <span className="small fw-semibold text-te-teal">
-                      {trip.id} · {trip.destination}
-                    </span>
-                    <StatusBadge status={trip.status} />
-                  </div>
-                  <h4 className="h6 mb-1">{trip.packageTitle}</h4>
-                  <p className="small text-muted mb-2">
-                    {trip.agencyName} · {trip.travelDates} ({trip.guests})
-                  </p>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <strong className="small" style={{ color: '#073B5C' }}>
-                      ₹{trip.amount.toLocaleString('en-IN')}
-                    </strong>
-                    <Link to="/packages/pkg-alleppey-royale-cruise" className="small fw-semibold text-te-teal">
-                      Itinerary →
-                    </Link>
+        {upcomingTrips.length === 0 ? (
+          <p className="small text-muted mb-0">
+            No upcoming bookings right now. <Link to="/packages">Explore Kerala packages →</Link>
+          </p>
+        ) : (
+          <Row className="g-3">
+            {upcomingTrips.map((trip) => (
+              <Col key={trip.id} lg={6}>
+                <div className="border rounded-4 p-3 d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
+                  <img
+                    src={trip.image}
+                    alt={trip.destination}
+                    className="rounded-3 flex-shrink-0 object-fit-cover"
+                    style={{ width: '115px', height: '92px' }}
+                  />
+                  <div className="flex-grow-1">
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
+                      <span className="small fw-semibold text-te-teal">
+                        {trip.id} · {trip.destination}
+                      </span>
+                      <StatusBadge status={trip.status} />
+                    </div>
+                    <h4 className="h6 mb-1">{trip.packageTitle}</h4>
+                    <p className="small text-muted mb-2">
+                      {trip.agencyName} · {trip.travelDates} ({trip.guests})
+                    </p>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <strong className="small" style={{ color: '#073B5C' }}>
+                        ₹{Number(trip.amount).toLocaleString('en-IN')}
+                      </strong>
+                      <Link
+                        to={`/packages/${trip.packageId || 'pkg-alleppey-royale-cruise'}`}
+                        className="small fw-semibold text-te-teal"
+                      >
+                        Itinerary →
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Col>
-          ))}
-        </Row>
+              </Col>
+            ))}
+          </Row>
+        )}
       </Card>
 
       <Card className="border rounded-4 shadow-sm p-4">
@@ -182,18 +251,26 @@ function CustomerOverview() {
             </tr>
           </thead>
           <tbody className="small">
-            {customerBookings.slice(0, 4).map((b) => (
-              <tr key={b.id}>
-                <td className="fw-semibold">{b.id}</td>
-                <td>
-                  <strong className="d-block">{b.packageTitle}</strong>
-                  <small className="text-muted">{b.agencyName}</small>
+            {myBookings.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="text-center text-muted py-4">
+                  No bookings yet.
                 </td>
-                <td>{b.travelDates}</td>
-                <td className="fw-semibold">₹{b.amount.toLocaleString('en-IN')}</td>
-                <td><StatusBadge status={b.status} /></td>
               </tr>
-            ))}
+            ) : (
+              myBookings.slice(0, 5).map((b) => (
+                <tr key={b.id}>
+                  <td className="fw-semibold">{b.id}</td>
+                  <td>
+                    <strong className="d-block">{b.packageTitle}</strong>
+                    <small className="text-muted">{b.agencyName}</small>
+                  </td>
+                  <td>{b.travelDates}</td>
+                  <td className="fw-semibold">₹{Number(b.amount).toLocaleString('en-IN')}</td>
+                  <td><StatusBadge status={b.status} /></td>
+                </tr>
+              ))
+            )}
           </tbody>
         </Table>
       </Card>
@@ -202,15 +279,34 @@ function CustomerOverview() {
 }
 
 function MyBookingsPage() {
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const { myBookings } = useCustomerContext();
   const [filter, setFilter] = useState('All');
-  const statuses = ['All', 'Confirmed', 'Upcoming', 'Completed', 'Cancelled'];
+  const [notice, setNotice] = useState(location.state?.notice || '');
+
+  useEffect(() => {
+    if (location.state?.notice) {
+      setNotice(location.state.notice);
+    }
+  }, [location.state]);
+
+  const statuses = ['All', 'Pending', 'Confirmed', 'Upcoming', 'Completed', 'Cancelled'];
   const list =
-    filter === 'All'
-      ? customerBookings
-      : customerBookings.filter((b) => b.status === filter);
+    filter === 'All' ? myBookings : myBookings.filter((b) => b.status === filter);
 
   return (
     <Card className="border rounded-4 shadow-sm p-4">
+      {notice && (
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setNotice('')}
+          className="rounded-3 small mb-4"
+        >
+          {notice}
+        </Alert>
+      )}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h2 className="h3 mb-1">My Bookings</h2>
@@ -248,7 +344,14 @@ function MyBookingsPage() {
           </tr>
         </thead>
         <tbody className="small">
-          {list.map((b) => (
+          {list.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="text-center text-muted py-4">
+                No bookings found. <Link to="/packages">Explore Kerala tour packages →</Link>
+              </td>
+            </tr>
+          ) : (
+            list.map((b) => (
             <tr key={b.id}>
               <td className="fw-semibold">{b.id}</td>
               <td>
@@ -268,18 +371,38 @@ function MyBookingsPage() {
               <td>{b.destination}</td>
               <td>{b.travelDates}</td>
               <td>{b.guests}</td>
-              <td className="fw-semibold">₹{b.amount.toLocaleString('en-IN')}</td>
+              <td className="fw-semibold">₹{Number(b.amount).toLocaleString('en-IN')}</td>
               <td><StatusBadge status={b.status} /></td>
               <td>
-                <Link
-                  to="/dashboard/customer/feedback"
-                  className="btn btn-outline-primary rounded-pill btn-sm px-3"
-                >
-                  {b.status === 'Completed' ? 'Review' : 'Details'}
-                </Link>
+                <div className="d-flex gap-2">
+                  {b.status === 'Completed' ? (
+                    <Link
+                      to="/dashboard/customer/feedback"
+                      className="btn btn-outline-primary rounded-pill btn-sm px-3"
+                    >
+                      Review
+                    </Link>
+                  ) : b.status !== 'Cancelled' ? (
+                    <button
+                      type="button"
+                      onClick={() => dispatch(updateBookingStatus({ id: b.id, status: 'Cancelled' }))}
+                      className="btn btn-outline-danger rounded-pill btn-sm px-3"
+                    >
+                      Cancel
+                    </button>
+                  ) : (
+                    <Link
+                      to={`/packages/${b.packageId || 'pkg-munnar-mist-royal'}`}
+                      className="btn btn-outline-secondary rounded-pill btn-sm px-3"
+                    >
+                      View
+                    </Link>
+                  )}
+                </div>
               </td>
             </tr>
-          ))}
+            ))
+          )}
         </tbody>
       </Table>
     </Card>
@@ -287,12 +410,50 @@ function MyBookingsPage() {
 }
 
 function CustomerFeedbackPage() {
+  const dispatch = useDispatch();
+  const { profile, myBookings, myFeedback, packages } = useCustomerContext();
+  const selectablePackages =
+    myBookings.length > 0
+      ? myBookings
+      : packages.map((p) => ({
+          id: p.id,
+          packageId: p.id,
+          packageTitle: p.title,
+          agencyId: p.agencyId,
+          agencyName: p.agencyName,
+        }));
+
+  const [selectedPkgTitle, setSelectedPkgTitle] = useState(
+    selectablePackages[0]?.packageTitle || ''
+  );
   const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSavedNotice(true);
+    const matched =
+      selectablePackages.find((b) => b.packageTitle === selectedPkgTitle) ||
+      selectablePackages[0];
+    const pkgObj = packages.find((p) => p.title === selectedPkgTitle);
+
+    const res = await dispatch(
+      submitFeedback({
+        customerId: profile.id,
+        customerName: profile.name,
+        packageId: matched?.packageId || pkgObj?.id || 'pkg-munnar-mist-royal',
+        packageTitle: matched?.packageTitle || selectedPkgTitle,
+        agencyId: matched?.agencyId || pkgObj?.agencyId || 'malabar-heritage',
+        agencyName: matched?.agencyName || pkgObj?.agencyName || 'Malabar Heritage Voyages',
+        rating,
+        comment,
+      })
+    );
+
+    if (submitFeedback.fulfilled.match(res)) {
+      setSavedNotice(true);
+      setComment('');
+    }
   };
 
   return (
@@ -306,21 +467,22 @@ function CustomerFeedbackPage() {
 
           {savedNotice && (
             <Alert variant="success" className="small rounded-3">
-              UI Preview: Feedback submitted visually!
+              Thank you! Your feedback has been published.
             </Alert>
           )}
 
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-semibold">Select Completed Trip</Form.Label>
-              <Form.Select>
-                {customerBookings
-                  .filter((b) => b.status === 'Completed')
-                  .map((b) => (
-                    <option key={b.id}>
-                      {b.packageTitle} ({b.agencyName})
-                    </option>
-                  ))}
+              <Form.Label className="small fw-semibold">Select Package</Form.Label>
+              <Form.Select
+                value={selectedPkgTitle}
+                onChange={(e) => setSelectedPkgTitle(e.target.value)}
+              >
+                {selectablePackages.map((b) => (
+                  <option key={b.id} value={b.packageTitle}>
+                    {b.packageTitle} ({b.agencyName})
+                  </option>
+                ))}
               </Form.Select>
             </Form.Group>
 
@@ -346,6 +508,8 @@ function CustomerFeedbackPage() {
               <Form.Control
                 as="textarea"
                 rows={4}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
                 placeholder="Share highlights about your stay, chauffeur, houseboat crew, or itinerary..."
                 required
               />
@@ -362,7 +526,7 @@ function CustomerFeedbackPage() {
         <Card className="border rounded-4 shadow-sm p-4">
           <h2 className="h4 mb-3">Your Published Reviews</h2>
           <div className="d-flex flex-column gap-3">
-            {customerFeedbackList.map((fb) => (
+            {myFeedback.map((fb) => (
               <div key={fb.id} className="p-3 rounded-3 border bg-te-pearl">
                 <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
                   <div>
@@ -378,9 +542,11 @@ function CustomerFeedbackPage() {
                   </div>
                 </div>
                 <p className="small text-dark mb-2">“{fb.comment}”</p>
-                <div className="p-2 px-3 rounded-2 bg-white border small text-muted">
-                  <strong className="text-dark">Agency Reply:</strong> {fb.agencyReply}
-                </div>
+                {fb.agencyReply && (
+                  <div className="p-2 px-3 rounded-2 bg-white border small text-muted">
+                    <strong className="text-dark">Agency Reply:</strong> {fb.agencyReply}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -391,6 +557,8 @@ function CustomerFeedbackPage() {
 }
 
 export default function CustomerDashboard() {
+  const { profile } = useCustomerContext();
+
   const navItems = [
     { to: '/dashboard/customer', label: 'Overview', icon: <FaHome />, end: true },
     { to: '/dashboard/customer/bookings', label: 'My Bookings', icon: <FaSuitcaseRolling /> },
@@ -401,8 +569,8 @@ export default function CustomerDashboard() {
     <DashboardLayout
       portalTitle="Customer Dashboard"
       roleLabel="Traveller Portal"
-      userName={customerProfile.name}
-      userSubtitle={customerProfile.tier}
+      userName={profile.name}
+      userSubtitle={profile.city}
       navItems={navItems}
     >
       <Routes>

@@ -1446,9 +1446,41 @@
       "location": "kannur",
       "licenseId": "KRL-101l-203-l45",
       "status": "Active"
+    },
+    {
+      "id": "CUST-1798350209734",
+      "name": "sumam",
+      "email": "sumam@gmail.com",
+      "password": "123456",
+      "role": "customer",
+      "phone": "9423456754",
+      "city": "kochi",
+      "memberSince": "December 2026",
+      "initials": "S",
+      "bookings": 0,
+      "totalSpend": "₹0",
+      "joined": "Dec 2026",
+      "status": "Active"
     }
   ],
-  "bookings": [],
+  "bookings": [
+    {
+      "id": "TE-KRL-8554",
+      "status": "Pending",
+      "customerId": "CUST-1798350209734",
+      "customerName": "sumam",
+      "customerEmail": "sumam@gmail.com",
+      "packageId": "pkg-munnar-ghats-explorer",
+      "packageTitle": "Munnar Shola Trails & Waterfall Discovery",
+      "destination": "Munnar",
+      "agencyId": "western-ghats-trails",
+      "agencyName": "Western Ghats Trails & Retreats",
+      "travelDates": "2027-01-18",
+      "guests": "2 Adults",
+      "amount": 43600,
+      "image": "/images/waterfall.jpg"
+    }
+  ],
   "feedback": [
     {
       "id": "FB-101",

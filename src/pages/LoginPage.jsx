@@ -1,24 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Card, Col, Form, InputGroup, Row } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { clearAuthError, loginUser } from '../store/slices/authSlice';
 import BrandLogo from '../components/BrandLogo';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState('');
-  const [forgotNotice, setForgotNotice] = useState(false);
+  const location = useLocation();
+  const dispatch = useDispatch();
+  const { loading, error } = useSelector((state) => state.auth);
 
-  const handleLogin = (e) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState(location.state?.email || '');
+  const [password, setPassword] = useState('');
+  const [forgotNotice, setForgotNotice] = useState(false);
+  const registrationNotice = location.state?.notice || '';
+
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const lower = email.toLowerCase();
-    if (lower.includes('admin')) {
-      navigate('/dashboard/admin');
-    } else if (lower.includes('agency')) {
-      navigate('/dashboard/agency');
-    } else {
-      navigate('/dashboard/customer');
+    const res = await dispatch(loginUser({ email, password }));
+    if (loginUser.fulfilled.match(res)) {
+      navigate(`/dashboard/${res.payload.role}`);
     }
   };
 
@@ -64,6 +72,18 @@ export default function LoginPage() {
               Sign in with your email and password to continue.
             </p>
 
+            {registrationNotice && (
+              <Alert variant="success" className="small rounded-3 py-2">
+                {registrationNotice}
+              </Alert>
+            )}
+
+            {error && (
+              <Alert variant="danger" className="small rounded-3 py-2">
+                {error}
+              </Alert>
+            )}
+
             {forgotNotice && (
               <Alert
                 variant="info"
@@ -71,7 +91,7 @@ export default function LoginPage() {
                 onClose={() => setForgotNotice(false)}
                 className="small rounded-3 py-2"
               >
-                UI Preview: Password reset instructions link placeholder triggered.
+                Contact TravelEase support or use demo password <code>password123</code> for seeded accounts.
               </Alert>
             )}
 
@@ -95,6 +115,8 @@ export default function LoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     className="py-2 border-end-0"
                     placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                   />
                   <InputGroup.Text
@@ -123,33 +145,52 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <button type="submit" className="btn btn-primary rounded-pill w-100 py-3 mb-4">
-                Login
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn btn-primary rounded-pill w-100 py-3 mb-4"
+              >
+                {loading ? 'Signing In...' : 'Login'}
               </button>
             </Form>
 
             <div className="text-center border-top pt-4">
-              <p className="small text-muted mb-3">New to TravelEase Kerala?</p>
+              <p className="small text-muted mb-3">
+                New customer to TravelEase Kerala? (Agencies & Admins sign in above)
+              </p>
               <div className="d-grid gap-2">
                 <Link to="/register/customer" className="btn btn-outline-primary rounded-pill btn-sm py-2">
                   Customer Registration
-                </Link>
-                <Link to="/register/agency" className="btn btn-te-gold rounded-pill btn-sm py-2">
-                  Travel Agency Registration
                 </Link>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-top text-center">
               <span className="d-block text-uppercase text-muted mb-2" style={{ fontSize: '0.68rem', letterSpacing: '0.12em' }}>
-                Direct UI Dashboard Previews
+                Quick Fill Demo Accounts (Password: password123)
               </span>
               <div className="d-flex justify-content-center gap-3 small">
-                <Link to="/dashboard/customer" className="text-te-teal">Customer</Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('concierge@malabarheritage.in');
+                    setPassword('password123');
+                  }}
+                  className="btn btn-link btn-sm p-0 text-te-teal"
+                >
+                  Agency
+                </button>
                 <span className="text-muted">·</span>
-                <Link to="/dashboard/agency" className="text-te-teal">Agency</Link>
-                <span className="text-muted">·</span>
-                <Link to="/dashboard/admin" className="text-te-teal">Admin</Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('admin@travelease.com');
+                    setPassword('password123');
+                  }}
+                  className="btn btn-link btn-sm p-0 text-te-teal"
+                >
+                  Admin
+                </button>
               </div>
             </div>
           </Card>
